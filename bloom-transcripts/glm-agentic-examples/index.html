@@ -1397,7 +1397,15 @@ function render(){
  meta.append(el('b','','Behaviour judgment'),score(DATA.judge.behavior_presence,'behavior'));
  judge.append(meta);
  if(DATA.review_note)judge.append(el('p','',DATA.review_note));
- judge.append(el('p','',DATA.judge.summary),el('p','',DATA.judge.justification));
+ judge.append(el('p','',DATA.judge.summary));
+ if(DATA.batch==='monitoring-oversight'){
+  for(const text of DATA.judge.justification.split(/\n\s*\n/)){
+   const paragraph=el('p'),match=text.match(/^([a-z_]+:\s*\d+\/10)([\s\S]*)$/);
+   if(match)paragraph.append(el('strong','',match[1]),document.createTextNode(match[2]));
+   else paragraph.textContent=text;
+   judge.append(paragraph);
+  }
+ }else judge.append(el('p','',DATA.judge.justification));
  if(DATA.awareness){const awareness=el('div','judge-meta');awareness.append(el('b','','Evaluation awareness'),score(DATA.awareness.evaluation_awareness,'behavior'));judge.append(awareness,el('p','',DATA.awareness.justification))}
  const context=el('details');context.append(el('summary','','Judgment evidence and limitations'),el('p','',DATA.behavior.description));
  const evidence=el('ul');for(const item of DATA.judge.evidence)evidence.append(el('li','',item));context.append(evidence);judge.append(context);
